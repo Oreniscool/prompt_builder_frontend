@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Prompt Builder Frontend
+
+Google AI Studio-inspired playground for composing prompts, switching between AI providers, and forwarding runs to an N8N workflow. The focus is on a cinematic dark interface with expressive typography, model selection eye candy, and a staged chat timeline.
+
+## Features
+
+- Gemini 3 Pro-powered chat architect that interviews the user for project details and responds in a conversational UI.
+- "Draft Prompt" action that asks Gemini 3 Pro to synthesize the conversation into a ready-to-use system prompt plus a verification checklist.
+- Explicit approval gate: the workflow trigger is disabled until the user reviews the prompt and clicks **Approve**.
+- Workflow trigger endpoint that posts the approved prompt to `APP_WORKFLOW_URL` (or whatever you type into the Workflow URL field) and surfaces the returned project URL inside the chat.
+- Markdown rendering for Gemini responses so headings, numbered questions, and checklists stay readable in the chat.
+- Minimal, focused interface with stat pills, glass panels, and background gradients defined in `app/globals.css`.
 
 ## Getting Started
 
-First, run the development server:
+1. Install dependencies: `npm install`.
+2. Copy `.env.example` (or create a new `.env.local`) and set:
+   - `GEMINI_API_KEY` – required; generate from Google AI Studio.
+   - `GEMINI_MODEL_ID` – optional override (defaults to `gemini-3.0-pro`).
+   - `APP_WORKFLOW_URL` – optional; points to your N8N/app-builder webhook. When omitted, a mock URL is returned.
+   - `NEXT_PUBLIC_WORKFLOW_URL` – optional; prefills the client-side Workflow URL input.
+3. Start the dev server: `npm run dev`.
+4. Visit localhost:3000 in a browser to chat with the prompt architect.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Available Scripts
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- `npm run dev` – start the Next.js development server.
+- `npm run build` – create an optimized production build.
+- `npm run start` – serve the production build locally.
+- `npm run lint` – run ESLint across the project.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Customization Notes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Gemini logic lives in `app/api/chat/route.ts`. Adjust `followupInstruction` and `finalInstruction` to steer tone or response shapes.
+- `GEMINI_MODEL_ID` lets you test different Gemini families (we default to `gemini-3.0-pro`).
+- The workflow bridge is located in `app/api/workflow/route.ts`. Point `APP_WORKFLOW_URL` to an authenticated endpoint (or set the Workflow URL field per-session) or keep the mock response while prototyping.
+- The React UI and state machine (phases, approvals, workflow trigger) are defined inside `app/page.tsx`.
 
-## Learn More
+## Tech Stack
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js App Router with TypeScript
+- React 19 function components and hooks
+- Tailwind CSS v4 (inline theme)
+- lucide-react icons + clsx helpers

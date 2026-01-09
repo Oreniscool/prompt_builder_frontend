@@ -1,26 +1,129 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #05040e;
+  --foreground: #f4f7ff;
+  --surface: rgba(9, 12, 24, 0.7);
+  --surface-strong: rgba(8, 11, 22, 0.92);
+  --muted: #a1aecb;
+  --accent: #8e7bff;
+  --accent-strong: #f0a6ff;
+  --grid: rgba(255, 255, 255, 0.06);
+  --font-display: "Space Grotesk", system-ui, -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --font-mono: "JetBrains Mono", SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-display);
+  --font-mono: var(--font-mono);
 }
 
 body {
-  background: var(--background);
+  min-height: 100vh;
+  margin: 0;
+  background-color: var(--background);
+  background-image: radial-gradient(
+      circle at 15% 20%,
+      rgba(142, 123, 255, 0.28),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 80% 10%,
+      rgba(90, 255, 194, 0.22),
+      transparent 35%
+    ),
+    linear-gradient(125deg, #04030b, #06040f 55%, #040312 90%);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-display);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 160px 160px;
+  opacity: 0.25;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  backdrop-filter: blur(60px);
+  pointer-events: none;
+}
+
+.glass-panel {
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 1.25rem;
+  box-shadow: 0 20px 60px rgba(5, 8, 20, 0.55);
+}
+
+.panel-strong {
+  background: var(--surface-strong);
+}
+
+.text-muted {
+  color: var(--muted);
+}
+
+.scroll-pad {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+.scroll-pad::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scroll-pad::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
+}
+
+.markdown-body {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--foreground);
+}
+
+.markdown-body h3,
+.markdown-body h4 {
+  margin: 0.5rem 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.markdown-body p {
+  margin: 0.35rem 0;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  margin: 0.35rem 0 0.35rem 1.25rem;
+  padding-left: 1rem;
+  color: var(--foreground);
+}
+
+.markdown-body code {
+  font-family: var(--font-mono);
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.markdown-body strong {
+  color: #fff;
 }
