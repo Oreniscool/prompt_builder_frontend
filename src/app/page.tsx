@@ -64,6 +64,26 @@ const makeId = () =>
     ? crypto.randomUUID()
     : Math.random().toString(36).slice(2, 10);
 
+const pruneMessages = (items: ChatMessage[], limit = 14): ChatMessage[] => {
+  const pinnedIds = new Set(
+    items
+      .filter(
+        (m) =>
+          m.id === "intro" || m.intent === "final" || m.intent === "workflow"
+      )
+      .map((m) => m.id)
+  );
+
+  const allowance = Math.max(limit - pinnedIds.size, 0);
+  const recent = items.filter((m) => !pinnedIds.has(m.id)).slice(-allowance);
+
+  const allowedIds = new Set<string>([
+    ...pinnedIds,
+    ...recent.map((m) => m.id),
+  ]);
+  return items.filter((m) => allowedIds.has(m.id));
+};
+
 export default function Home() {
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [draft, setDraft] = useState("");
@@ -80,6 +100,11 @@ export default function Home() {
   const [modelProvider, setModelProvider] = useState<ModelProvider>("gemini");
   const [apiKey, setApiKey] = useState("");
   const [temperature, setTemperature] = useState(0.7);
+
+  const pushMessages = (next: ChatMessage | ChatMessage[]) => {
+    const batch = Array.isArray(next) ? next : [next];
+    setMessages((prev) => pruneMessages([...prev, ...batch]));
+  };
 
   // Load saved features from localStorage on mount
   useEffect(() => {
@@ -112,7 +137,7 @@ export default function Home() {
 
     const content = draft.trim();
     const userMessage: ChatMessage = { id: makeId(), role: "user", content };
-    const updatedMessages = [...messages, userMessage];
+    const updatedMessages = pruneMessages([...messages, userMessage]);
     setMessages(updatedMessages);
     setDraft("");
     setFinalPrompt(null);
@@ -140,7 +165,7 @@ export default function Home() {
         content:
           data.content?.trim() ?? "I ran into an issue, can you try again?",
       };
-      setMessages((prev) => [...prev, assistantMessage]);
+      pushMessages(assistantMessage);
     } catch (err) {
       console.error(err);
       setError("Gemini could not respond. Verify GEMINI_API_KEY and retry.");
@@ -229,7 +254,7 @@ export default function Home() {
         features: extractedFeatures,
       };
 
-      setMessages((prev) => [...prev, assistantMessage]);
+      pushMessages(assistantMessage);
     } catch (err) {
       console.error(err);
       setError(
@@ -323,7 +348,7 @@ export default function Home() {
         intent: "workflow",
         content: contentParts.join("\n\n"),
       };
-      setMessages((prev) => [...prev, assistantMessage]);
+      pushMessages(assistantMessage);
     } catch (err) {
       console.error(err);
       const message =
